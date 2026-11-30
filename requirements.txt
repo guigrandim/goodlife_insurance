@@ -1,5 +1,16 @@
-mkdocs
 pip
 python-dotenv
 ruff
+Boruta
+ipykernel
+jupyterlab==4.6.4
+jupyterlab-ai-commands==0.4.0
+jupyterlab-commands-toolkit==0.3.0
+jupyter-server-mcp==0.4.0
+matplotlib
+numpy
+pandas
+scikit-learn
+scipy
+seaborn
 -e .

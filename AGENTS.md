@@ -7,7 +7,7 @@ A Viva Melhor quer aumentar o faturamento oferecendo seguro veicular à base de 
 - Siga as 11 etapas na ordem abaixo e trabalhe em apenas uma por vez. No notebook, use uma seção Markdown por etapa e uma subseção **Verificações** com evidências, premissas e pendências. Ao final de cada etapa, apresente os resultados, peça validação explícita ao usuário e aguarde antes de avançar.
 - Confirme qual notebook o usuário indicou antes de editar. Adicione pequenos blocos, uma célula por vez. Execute a célula, confira a saída e mostre o resultado antes de adicionar o próximo bloco.
 - Na Etapa 01, escreva todo o cálculo em células auditáveis, com entradas, fórmulas e saídas visíveis. Nessa etapa, evite `def`, `lambda` e scripts auxiliares para o cálculo.
-- Use o MCP do Jupyter tanto para editar quanto para executar células. Confirme no cliente ativo as ferramentas de leitura, edição e execução e a conexão com o notebook e kernel deste projeto. Neste projeto, use `jupyter-insurance`. O servidor local abre o JupyterLab em `http://127.0.0.1:8892/lab` e usa o ambiente Python já instalado em `D:/repos/projetos/airbnb_price/.venv`, com raiz e diretório de execução do MCP separados para este projeto. Abra o notebook indicado no JupyterLab para disponibilizar os comandos de célula.
+- Use `jupyter-insurance` para editar e executar células. Confirme as ferramentas no cliente ativo e abra o notebook indicado no JupyterLab em `http://127.0.0.1:8893/lab`. O servidor, o proxy e o kernel Python 3 devem usar a `.venv` da raiz deste projeto.
 - Sem uma conexão utilizável, configure um MCP local do Jupyter para este projeto, instale as dependências necessárias e verifique as ferramentas em um notebook descartável. Informe ao usuário somente os passos que dependam dele, como recarregar o cliente, aprovar a conexão local ou abrir o notebook indicado. Edite e execute as células do projeto somente após validar a conexão. [Jupyter MCP Server](https://github.com/datalayer/jupyter-mcp-server)
 - Use os achados exploratórios como ponto de partida e confira-os no CSV local. A análise anterior encontrou 381.109 respostas, 12,26% de interesse e associação com seguro prévio, dano e idade do veículo. O ranking preliminar obteve 40,90% de interessados no recorte proporcional às 20 mil ligações. Trate esses números como referência histórica e preserve um teste final independente de decisões orientadas pela exploração.
 
@@ -15,8 +15,13 @@ A Viva Melhor quer aumentar o faturamento oferecendo seguro veicular à base de 
 Se o servidor local estiver parado, execute na raiz do projeto em PowerShell e mantenha o terminal aberto. Use o endereço autenticado que o JupyterLab exibir, sem compartilhar o token. Depois de iniciar o servidor, abra uma sessão nova do Codex ou do Claude Code para recarregar o MCP.
 
 ```powershell
-$env:JUPYTER_RUNTIME_DIR = Join-Path $env:LOCALAPPDATA 'insurance_classifier\jupyter-runtime'
-& 'D:/repos/projetos/airbnb_price/.venv/Scripts/jupyter-lab.exe' --ServerApp.ip=127.0.0.1 --ServerApp.port=8892 --ServerApp.port_retries=0 --MCPExtensionApp.mcp_port=0
+# Primeira instalação, se necessário
+python -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Inicialização do servidor
+$env:JUPYTER_RUNTIME_DIR = Join-Path $env:LOCALAPPDATA 'insurance_classifier\jupyter-runtime-local'
+& .\.venv\Scripts\jupyter-lab.exe --ServerApp.ip=127.0.0.1 --ServerApp.port=8893 --ServerApp.port_retries=0 --MCPExtensionApp.mcp_port=0
 ```
 ## Etapas do projeto — CRISP-DM
 
