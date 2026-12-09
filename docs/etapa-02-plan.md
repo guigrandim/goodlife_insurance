@@ -21,29 +21,31 @@
 
 - [x] **02.1.1 — Data Description.** Snapshot bruto carregado, preservando marcadores textuais. A célula por MCP conferiu 12 entradas únicas e na ordem do cabeçalho. O dicionário registrou alvo, identificador, categorias, medidas, momento de disponibilidade e confirmações de negócio pendentes. O uso de `annual_premium` e `policy_sales_channel` depende da confirmação da origem.
 - [x] **02.1.2 — Data Dimension.** A célula por MCP reconciliou 381.109 linhas, 12 colunas e 381.109 IDs preenchidos e distintos. A auditoria encontrou zero duplicatas integrais excedentes, IDs repetidos e IDs conflitantes. O notebook registra as convenções e as verificações.
-- [ ] **02.2 — Data Types.** Comparar `dtypes` inferidos ao esquema lógico aprovado no dicionário. Registrar campos binários, categóricos e numéricos. Mostrar colunas cujo tipo será convertido e distinguir o código lógico do dtype usado para armazená-lo.
+- [x] **02.2 — Data Types.** A execução via MCP conferiu os 12 dtypes com o esquema lógico. `region_code` e `policy_sales_channel` têm dtype `float64`, mas os 53 e 155 valores únicos observados são inteiros e não têm parte fracionária; serão tratados como categorias nominais. Os três indicadores têm domínio `{0, 1}` e `vehicle_damage` contém `No` e `Yes`. A auditoria registrou zero ausências. O texto das células 02.2 foi regravado em UTF-8 após corrigir a codificação do canal PowerShell, conferido no arquivo salvo e executado novamente sem erros.
 - [ ] **02.3 — Check NA.** Definir função de auditoria em `0.1` quando houver lógica reutilizável. Mostrar ausências nativas, brancos, candidatos a sentinela e incompatibilidades de domínio em quadros separados ou com uma coluna de tipo. Usar percentuais sobre o total de linhas e registrar sobreposição entre regras. Validar, com um exemplo pequeno na célula, que a função identifica um branco e mantém uma categoria válida.
-- [ ] **02.4 — Fillout NA.** Propor tratamento por coluna e ocorrência. Se houver exclusão ou consolidação, mostrar as contagens e a regra, pedir aceite e aplicar depois. Gerar o dataset de trabalho `dados_qualidade` e reconciliar as linhas e a prevalência antes e depois. Registrar tratamentos aprendidos para a Etapa 05.
-- [ ] **02.5 — Change Types.** Aplicar o esquema lógico à cópia de trabalho com mapeamentos auditáveis. Mostrar dtypes e domínios antes e depois. Conferir códigos, alvo, contagens, ausências e correspondência de ID.
-- [ ] **02.6 — Descriptive Statistics.** Criar `num_attributes` e `cat_attributes` a partir do esquema aprovado. Mostrar a composição dos dois grupos e a distribuição do alvo em separado. Confirmar que todos os campos candidatos foram contabilizados, com exclusões ou pendências justificadas.
-- [ ] **02.6.1 — Numerical Attributes.** Gerar tabela com `min`, `max`, `range`, `mean`, `median`, `std`, `skew`, `kurtosis` e quantidade válida por coluna. Registrar convenções de desvio padrão amostral e curtose em excesso. Reconciliar `range = max − min` e destacar extremos para investigação, sem ajustar corte global para modelagem.
-- [ ] **02.6.2 — Categorical Attributes.** Gerar tabelas completas de classes e proporções e gráficos por variável. Se houver alta cardinalidade, limitar o gráfico às dez classes mais frequentes e agregar o restante em `Outras`, mantendo a tabela completa. Conferir que cada tabela e gráfico somam ao volume de referência e que faltantes, se existirem, estão explícitos.
-- [ ] **02.7 — Divisão e isolamento.** Inspecionar evidências de data de evento e repetição de clientes. Apresentar o método antes de gravar. Se a base comportar divisão estratificada, usar `train_test_split` em ordem de `id` com semente 2026: reservar 40%, depois dividir esse restante ao meio com estratificação novamente. Se os dados exigirem data ou grupos, atualizar o método com o usuário. Repetir a divisão com os mesmos insumos e conferir IDs, cobertura, proporções, prevalência e ausência de sobreposição. Salvar o manifesto pelo notebook via MCP e reler para validar as colunas e a correspondência.
-- [ ] **Verificações finais da Etapa 02.** Reconciliar o volume bruto, o volume após tratamentos e a soma das partições. Apresentar regras aceitas, dúvidas de domínio, localização do manifesto e quais dados ficam reservados. Registrar qualquer influência identificada de resultados do teste histórico. Pedir aceite da Etapa 02.
+- [x] **02.4 — Fillout NA.** A auditoria aprovada não identificou ausências ou marcadores textuais. A cópia `dados_qualidade` manteve 381.109 linhas e 46.710 interessados, com prevalência de 12,26%. A célula executada pelo MCP confirmou igualdade com a fonte auditada. A validade comercial dos códigos e possíveis sentinelas numéricas seguem para investigação.
+- [x] **02.5 — Change Types.** A célula via MCP converteu os códigos de região e canal para `Int64`, os campos textuais para categorias e `vehicle_age` para categoria ordenada. A comparação confirmou preservação de valores, quantidades de valores únicos, ausências, 381.109 IDs e distribuição do alvo. A validade comercial dos códigos permanece pendente.
+- [x] **02.6 — Descriptive Statistics.** A célula via MCP criou `num_attributes` com três colunas e `cat_attributes` com sete colunas. Os grupos são disjuntos e contabilizam todas as explicativas candidatas. O alvo foi apresentado separadamente, com 46.710 interessados e 334.399 sem interesse declarado. O uso de `annual_premium` e `policy_sales_channel` permanece condicionado à confirmação de origem.
+- [x] **02.6.1 — Numerical Attributes.** A tabela executada via MCP apresentou as estatísticas para `age`, `annual_premium` e `vintage`, com 381.109 valores válidos em cada. Os ranges foram reconciliados, e o desvio padrão amostral e a curtose em excesso foram documentados. Os extremos de `annual_premium` e as pendências de unidade e produto ficaram registrados para investigação.
+- [x] **02.6.2 — Categorical Attributes.** Após revisão solicitada pelo usuário, a seção mantém um resumo estrutural de classes e ausências nos 381.109 registros. Região possui 53 classes e canal 155. As frequências e gráficos detalhados ficam na 04.01, calculados no treino.
+- [x] **02.7 — Divisão e isolamento.** A divisão aleatória estratificada usa semente 2027, conforme pedido de uma nova divisão. Foram reservados 40% e o restante foi dividido igualmente entre validação e teste. O manifesto foi gravado e relido via MCP, com IDs únicos, cobertura integral e reprodutibilidade verificadas. Não há data de evento documentada para separação temporal.
+- [x] **Verificações finais da Etapa 02.** A base e o manifesto conciliam 381.109 IDs. O notebook registra as contagens, pendências de domínio, isolamento do teste e limitação do reaproveitamento dos mesmos clientes após análises históricas.
 
 ## Aprovações
+
+Consulta adicional de 08/12/2026: o dicionário reproduzido na [Analytics Vidhya](https://www.analyticsvidhya.com/blog/2021/06/cross-sell-prediction-solution-to-analytics-vidya/) confirma que `vintage` é o número de dias de relacionamento e define `annual_premium` como prêmio anual e `policy_sales_channel` como código anonimizado de contato. Produto, moeda e data do prêmio e momento de registro do canal não são informados nessa descrição. A página do [Kaggle](https://www.kaggle.com/datasets/anmolkumar/health-insurance-cross-sell-prediction) foi identificada, mas seu conteúdo não ficou legível pela ferramenta de consulta.
 
 | Decisão | Estado |
 |---|---|
 | Especificação e plano da Etapa 02 | Aprovados em 02/12/2026 |
 | 02.1.1 — Data Description | Aprovada em 02/12/2026 |
-| 02.1.2 — Data Dimension | Executada em 02/12/2026, aguardando aceite |
-| 02.2 — Data Types | Pendente |
-| 02.3 — Check NA | Pendente |
-| 02.4 — Fillout NA | Pendente |
-| 02.5 — Change Types | Pendente |
-| 02.6 — Descriptive Statistics | Pendente |
-| 02.6.1 — Numerical Attributes | Pendente |
-| 02.6.2 — Categorical Attributes | Pendente |
-| 02.7 — Divisão e isolamento | Pendente |
-| Resultado e verificações da Etapa 02 | Pendentes |
+| 02.1.2 — Data Dimension | Aprovada em 08/12/2026 |
+| 02.2 — Data Types | Aprovada em 08/12/2026 |
+| 02.3 — Check NA | Aprovada em 08/12/2026 |
+| 02.4 — Fillout NA | Aprovada em 08/12/2026 |
+| 02.5 — Change Types | Aprovada em 08/12/2026 |
+| 02.6 — Descriptive Statistics | Aprovada em 08/12/2026 |
+| 02.6.1 — Numerical Attributes | Aprovada em 08/12/2026 |
+| 02.6.2 — Categorical Attributes | Aprovada em 08/12/2026 |
+| 02.7 — Divisão e isolamento | Aprovada em 08/12/2026 |
+| Resultado e verificações da Etapa 02 | Aprovados em 08/12/2026 |

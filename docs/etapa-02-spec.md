@@ -20,7 +20,7 @@ A Etapa 01 confirmou 381.109 registros e 46.710 respostas positivas. Esses totai
 | **02.5 — Change Types** | Conversão explícita em cópia de trabalho e auditoria de domínios antes e depois. | Alvo binário, códigos categóricos preservados, contagens reconciliadas e nenhuma ausência criada silenciosamente. |
 | **02.6 — Descriptive Statistics** | Objetos `num_attributes` e `cat_attributes` com as explicativas e resumo do alvo à parte. | Os dois grupos são disjuntos, e as colunas candidatas e provisórias ficam identificadas. `id` e `response` ficam fora dos grupos de explicativas. |
 | **02.6.1 — Numerical Attributes** | Tabela com min, max, range, mean, median, std, skew e kurtosis, mais suporte. Resumo de faixas e extremos para investigar. | Metodologia e unidades ficam explícitas. Extremos plausíveis são diferenciados de valores que violam uma regra confirmada. |
-| **02.6.2 — Categorical Attributes** | Classes observadas, contagens, proporções e gráficos de distribuição por variável. | Categorias de alta cardinalidade mantêm a tabela completa. Se o gráfico mostrar só as maiores, `Outras` preserva o volume restante e a legenda informa a regra. |
+| **02.6.2 — Categorical Attributes** | Resumo estrutural da quantidade de classes e ausências por variável. | Cada atributo categórico é contabilizado. As frequências completas e gráficos são apresentados na 04.01, no recorte de treino. |
 | **02.7 — Divisão e isolamento** | Partições fixadas, manifesto de IDs e tabela de contagens e prevalência. | Cada registro elegível pertence a uma única partição. A estratégia é reproduzível. O teste fica reservado à Etapa 09 e a Etapa 05 usa o mesmo manifesto. |
 
 ## Regras para qualidade e prevenção de vazamento

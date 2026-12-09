@@ -66,6 +66,10 @@ A fonte é `data/raw/insurance_data.csv`. O alvo `response` representa interesse
 - **03.01 — Mind Map Hipótese.** Desenhe um mapa de possíveis explicativas do interesse, agrupadas por cliente, veículo, relacionamento e canal. Identifique dados ausentes, como valor, modelo ou ano exato do veículo, quando forem apenas fatores conceituais.
 - **03.02 — Hipóteses de negócio.** Escreva dez hipóteses verificáveis, ordenadas da mais relevante para a menos relevante. Declare a população, a comparação, o resultado esperado e o motivo da prioridade. Identifique as cinco a avaliar na Etapa 04.
 
+**Estilo e conteúdo do mapa mental.** Siga a referência visual fornecida pelo usuário: fundo branco, objetivo central em uma caixa discreta e ramos principais curvos, grossos e coloridos que se dividem em sub-ramos, com os nomes próximos às extremidades. Distribua os ramos ao redor do centro e mantenha a leitura sem cruzamentos ou textos sobrepostos. Use uma cor distinta para cada grupo e uma legenda curta para campos condicionados ou ausentes.
+
+Escolha o alvo ou decisão de negócio como nó central. Organize os fatores em variáveis de negócio e desdobre cada uma em subvariáveis, como veículo em valor, modelo, ano e condição. Dê destaque aos nomes de negócio e mostre o nome da coluna correspondente como referência secundária ao lado ou abaixo da subvariável. Inclua fatores de negócio que não existam no CSV e identifique-os como ausentes. Sinalize os campos que exigem confirmação de origem ou disponibilidade antes do contato. Quando sugerir uma variável derivada, mostre sua relação com os campos de origem e sua fórmula ou regra candidata na documentação da etapa. Use o treino para avaliar e escolher derivações que dependam dos dados ou do alvo.
+
 **Verificações.** Confira disponibilidade e qualidade dos insumos, possibilidade de testar as perguntas, risco de vazamento e dependências entre variáveis.
 
 ## Etapa 04 — Análise exploratória (EDA)
