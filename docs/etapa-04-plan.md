@@ -42,8 +42,10 @@
 
 ## Encerramento
 
-- [ ] Consolidar achados, decisões propostas, limitações e pendências de dados. Conferir que as análises e escolhas usaram o treino.
-- [ ] Solicitar validação da Etapa 04 antes de preparar a Etapa 05.
+- [x] Consolidar no notebook os achados do treino, decisões, limitações e pendências.
+- [x] Registrar a validação da Etapa 04 antes de preparar a Etapa 05.
+
+A EDA usou 228.665 clientes de treino, com 28.026 interessados. As cinco hipóteses receberam suporte no recorte. Os 6.138 valores altos de prêmio sinalizados via IQR foram preservados. Na preparação, reutilizar o manifesto e tratar região e canal como categorias. Na seleção, comparar os derivados com os campos de origem devido à redundância observada. As associações medem interesse declarado. A exploração anterior da base limita a independência do teste. Origem do prêmio e disponibilidade do canal antes da ligação seguem pendentes.
 
 ## Aprovações
 
@@ -53,5 +55,5 @@
 | 04.01 — Univariada | Aprovada em 08/12/2026 |
 | 04.02 — Bivariada | Aprovada pelo usuário ao solicitar continuidade do projeto após os ajustes da H3. |
 | 04.03 — Feature Engineering | Aprovada pelo usuário antes do início da 04.04. |
-| 04.04 — Multivariada | Pendente |
-| Resultado e verificações da Etapa 04 | Pendentes |
+| 04.04 — Multivariada | Aprovada em 10/12/2026 |
+| Resultado e verificações da Etapa 04 | Encerramento autorizado em 10/12/2026 |
