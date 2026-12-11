@@ -116,6 +116,8 @@ Escolha o alvo ou decisão de negócio como nó central. Organize os fatores em 
 - **07.06 — LightGBM.**
 - **07.07 — Performance Results Comparative.** Mostre Precision, Recall e F1 da classe positiva, PR-AUC, Precision@k, Recall@k e lift nos cortes relevantes. Use a curva de ganhos acumulados para comparar a cobertura e mostre o impacto estimado nos cenários financeiros. Indique o limiar de classificação e como ele foi escolhido.
 
+**Escolha do modelo pela Navalha de Occam.** Após avaliar todos os modelos, priorize a qualidade do ranking no corte comercial e o lucro incremental esperado quando houver evidência suficiente para estimá-lo. Se dois ou mais candidatos apresentarem desempenho comercial semelhante, considerando a magnitude da diferença e a variação observada, escolha o mais simples para seguir às próximas etapas. Considere o número de atributos, a facilidade de explicar os resultados e o custo de treinamento, inferência e manutenção. Se um modelo mais complexo apresentar um ganho relevante, documente o ganho e o custo adicional que justificam a escolha. Registre a decisão na Etapa 07 e reavalie-a após o ajuste e a calibração da Etapa 08, antes de abrir o teste.
+
 **Verificações.** Confira partições, prevalência, denominadores, classe positiva, regra de desempate e comparabilidade do orçamento. Documente custos de treino e inferência quando afetarem o uso.
 
 ## Etapa 08 — Fine Tuning e Cross Validation
