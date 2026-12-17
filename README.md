@@ -58,3 +58,25 @@ Projeto de machine learning para classificar a propensão de clientes à compra 
 
 --------
 
+## Aplicativo local
+
+No primeiro terminal, na raiz do projeto, instale as dependências e inicie o backend Flask:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r deploy/requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+No segundo terminal, rode os comandos abaixo para iniciar a interface React:
+
+    cd frontend_model\paper-dashboard-react-main
+    npm install
+    npm start
+
+Abra http://localhost:3000. O React usa o Flask local, na porta 5000, para pontuar registros. A interface aceita um cliente ou um CSV de até 2.000 linhas e mostra o ranking, as métricas do teste e a simulação de ROI. O artefato do modelo está em deploy/model/model.pkl.
+
+O score estima o interesse declarado na pesquisa. O piloto deve medir se as ligações aumentam as emissões de apólices.
+
+## Deploy na Vercel
+
+O projeto usa React e Flask no mesmo domínio. Na configuração Vercel, conecte o repositório Git e defina `deploy/` como Root Directory, o preset Flask e **Include source files outside of the Root Directory in the Build Step**. O `deploy/vercel.json` instala as dependências do React, compila a interface em `deploy/public/` e inclui os artefatos do modelo na função Flask. Consulte [deploy/README.md](deploy/README.md) para os detalhes da configuração e do fluxo de preview antes da produção.

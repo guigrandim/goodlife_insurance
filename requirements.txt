@@ -10,6 +10,7 @@ jupyter-server-mcp==0.4.0
 lightgbm==4.7.0
 matplotlib
 numpy
+optuna==5.1.0
 pandas
 scikit-learn
 scipy

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ranking de interesse | Viva Melhor</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/curve.js" defer></script>
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="masthead"><div class="shell"><span class="brand">Viva Melhor</span><span>Seguro veicular</span></div></header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Ranking de interesse</h1>
+      <p>Estime o interesse em seguro veicular para um cliente ou ordene um lote para orientar a campanha.</p>
+    </section>
+    {% if notice %}<p class="notice" role="alert">{{ notice }}</p>{% endif %}
+
+    <section class="project-dashboard" aria-labelledby="project-title">
+      <div class="section-heading"><div><p class="eyebrow">RESULTADOS DO ESTUDO</p><h2 id="project-title">O ranking prioriza os contatos com maior interesse</h2></div><span class="tag">Teste reservado ? {{ "{:,.0f}".format(project.test.customers).replace(",", ".") }} clientes</span></div>
+      <p>O modelo estima interesse declarado na pesquisa. A compra e o retorno financeiro abaixo s?o proje??es baseadas nas premissas do piloto, n?o resultados de vendas observados.</p>
+      <div class="kpi-grid">
+        <article class="metric"><span>Precis?o no top 4.000</span><strong>{{ "%.2f"|format(project.top_k.ranking_precision_pct) }}%</strong><small>contra {{ "%.2f"|format(project.top_k.random_precision_pct) }}% no sorteio</small></article>
+        <article class="metric"><span>Interessados adicionais</span><strong>{{ "{:,.0f}".format(project.top_k.additional_interested).replace(",", ".") }}</strong><small>no mesmo corte de 4.000</small></article>
+        <article class="metric"><span>Lift sobre sorteio</span><strong>{{ "%.2f"|format(project.top_k.lift) }}?</strong><small>no teste reservado</small></article>
+        <article class="metric"><span>Lucro incremental simulado</span><strong>R$ {{ "{:,.0f}".format(project.roi[1].incremental_profit).replace(",", ".") }}</strong><small>cen?rio base ? 20.000 tentativas</small></article>
+      </div>
+      <div class="dashboard-grid">
+        <figure class="card chart"><figcaption>Interessados identificados no top 4.000</figcaption><canvas id="topk-chart" aria-label="Compara??o entre ranking e sorteio"></canvas></figure>
+        <figure class="card chart"><figcaption>Lucro incremental projetado por cen?rio</figcaption><canvas id="roi-chart" aria-label="Lucro incremental nos cen?rios financeiros"></canvas></figure>
+      </div>
+      <details class="card assumptions"><summary>Ver resultados, premissas financeiras e limita??es</summary>
+        <div class="table-scroll"><table><thead><tr><th>M?trica no teste reservado</th><th>Resultado</th></tr></thead><tbody>
+          <tr><td>Preval?ncia de interesse</td><td>{{ "%.2f"|format(project.test.positive_rate_pct) }}%</td></tr><tr><td>Recall no top 4.000</td><td>{{ "%.2f"|format(project.top_k.ranking_recall_pct) }}%</td></tr><tr><td>Brier do modelo / baseline</td><td>{{ "%.4f"|format(project.test.brier_model) }} / {{ "%.4f"|format(project.test.brier_baseline) }}</td></tr><tr><td>Para selecionar 80% dos interessados</td><td>{{ "{:,.0f}".format(project.coverage.attempts).replace(",", ".") }} tentativas; {{ "{:,.0f}".format(project.coverage.over_limit).replace(",", ".") }} acima da capacidade</td></tr>
+        </tbody></table></div>
+        <h3>Cen?rios de ROI para {{ "{:,.0f}".format(project.assumptions.calls).replace(",", ".") }} tentativas</h3>
+        <div class="table-scroll"><table><thead><tr><th>Cen?rio</th><th>Ap?lices incrementais</th><th>Custo campanha</th><th>Lucro incremental</th><th>ROI</th></tr></thead><tbody>{% for scenario in project.roi %}<tr><td>{{ scenario.scenario }}</td><td>{{ scenario.incremental_policies }}</td><td>R$ {{ "{:,.0f}".format(scenario.campaign_cost).replace(",", ".") }}</td><td>R$ {{ "{:,.0f}".format(scenario.incremental_profit).replace(",", ".") }}</td><td>{{ "%.2f"|format(scenario.roi_pct) }}%</td></tr>{% endfor %}</tbody></table></div>
+        <p>Premissas: alcance {{ project.assumptions.reach_pct }}%, convers?o ap?s contato {{ project.assumptions.conversion_contacted_interested_pct }}% entre interessados alcan?ados, contrafactual {{ project.assumptions.conversion_control_pct }}%, margem de R$ {{ project.assumptions.margin_per_policy_brl }} por ap?lice, R$ {{ project.assumptions.cost_per_attempt_brl }} por tentativa e R$ {{ "{:,.0f}".format(project.assumptions.fixed_cost_brl).replace(",", ".") }} de custo fixo. Valores financeiros s?o simula??es; precisam de valida??o por Vendas e Finan?as e piloto randomizado.</p>
+      </details>
+      <script id="project-data" type="application/json">{{ project|tojson }}</script>
+    </section>
+    <div class="inputs" id="pontuar">
+      <section class="card">
+        <h2>Cliente individual</h2>
+        <form action="/pontuar#resultado" method="post">
+          <div class="fields">
+            <label>Client ID <span>opcional</span><input name="id" maxlength="128"></label>
+            {% for name, (label, choices) in fields.items() %}
+            <label>{{ label }}
+              {% if choices %}
+              <select name="{{ name }}" required>
+                <option value="">Selecione</option>
+                {% for choice in choices %}<option value="{{ choice }}">{{ {'0':'Não','1':'Sim','Yes':'Sim','No':'Não','Female':'Feminino','Male':'Masculino','< 1 Year':'Menos de 1 ano','1-2 Year':'1 a 2 anos','> 2 Years':'Mais de 2 anos'}.get(choice, choice) }}</option>{% endfor %}
+              </select>
+              {% else %}
+              <input name="{{ name }}" type="number" min="{{ 20 if name == 'age' else 0 }}" step="{{ 'any' if name == 'annual_premium' else '1' }}" required>
+              {% endif %}
+            </label>
+            {% endfor %}
+          </div>
+          <button>Calcular propensão</button>
+        </form>
+      </section>
+      <section class="card batch">
+        <h2>Carteira em lote</h2>
+        <p>Envie um CSV UTF-8 com até {{ max_rows }} clientes e 2 MiB.</p>
+        <a href="/modelo.csv">Baixar cabeçalho do CSV</a>
+        <form action="/lote#resultado" method="post" enctype="multipart/form-data">
+          <label>Arquivo CSV<input type="file" name="csv" accept=".csv,text/csv" required></label>
+          <button>Gerar ranking</button>
+        </form>
+      </section>
+    </div>
+
+    {% if result %}
+    <section id="resultado" class="result">
+      <h2>Resultado</h2>
+      {% if result.errors %}
+      <details class="notice" open>
+        <summary>{{ result.errors|length }} linha(s) com erro</summary>
+        <ul>{% for error in result.errors %}<li>Linha {{ error.source_row }} do lote: {{ error.message }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      {% if result.rows %}
+      <p>{{ result.rows|length }} cliente(s) pontuado(s). Propensity Score estima interesse declarado.</p>
+      {% endif %}
+      {% if result.curve %}
+      <figure class="card chart">
+        <figcaption>Propensão acumulada</figcaption>
+        <canvas id="gain-curve" role="img" aria-label="Gráfico de Acc Score (%) por % Base"></canvas>
+        <script id="curve-data" type="application/json">{{ result.curve|tojson }}</script>
+      </figure>
+      {% else %}
+      <p>Curva percentual indisponível para esta entrada.</p>
+      {% endif %}
+      {% if result.rows %}
+      <div class="table-scroll" tabindex="0" aria-label="Tabela de ranking">
+        <table>
+          <thead><tr><th>Nº da linha</th><th>Client ID</th><th>Propensity Score</th><th>Target</th><th>% Cumulative Propensity Score</th><th>% Base</th></tr></thead>
+          <tbody>
+          {% for row in result.rows %}
+            <tr><td title="Linha original {{ row.source_row }}">{{ row.rank }}</td><td>{{ row.client_id or '—' }}</td><td>{{ "%.2f"|format(100 * row.score) }}%</td><td>{{ row.target }}</td><td>{{ ("%.2f"|format(row.acc_score_pct) ~ "%") if row.acc_score_pct is not none else '—' }}</td><td>{{ "%.2f"|format(row.base_pct) }}%</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

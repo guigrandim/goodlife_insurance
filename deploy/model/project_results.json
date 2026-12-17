@@ -1,0 +1,60 @@
+{
+  "test": {
+    "customers": 76222,
+    "interested": 9342,
+    "positive_rate_pct": 12.26,
+    "brier_model": 0.0872,
+    "brier_baseline": 0.1075
+  },
+  "top_k": {
+    "k": 4000,
+    "ranking_interested": 1663,
+    "ranking_precision_pct": 41.58,
+    "ranking_recall_pct": 17.8,
+    "random_interested": 509,
+    "random_precision_pct": 12.73,
+    "random_recall_pct": 5.45,
+    "additional_interested": 1154,
+    "lift": 3.39
+  },
+  "coverage": {
+    "target_pct": 80,
+    "attempts": 118910,
+    "over_limit": 98910,
+    "capacity": 20000,
+    "base_reach_pct": 50,
+    "contacted_interested": 4070
+  },
+  "roi": [
+    {
+      "scenario": "Conservador",
+      "incremental_policies": 488,
+      "campaign_cost": 112000,
+      "incremental_profit": 10092,
+      "roi_pct": 9.01
+    },
+    {
+      "scenario": "Base",
+      "incremental_policies": 814,
+      "campaign_cost": 90000,
+      "incremental_profit": 154183,
+      "roi_pct": 171.31
+    },
+    {
+      "scenario": "Otimista",
+      "incremental_policies": 1221,
+      "campaign_cost": 68000,
+      "incremental_profit": 359321,
+      "roi_pct": 528.41
+    }
+  ],
+  "assumptions": {
+    "reach_pct": 50,
+    "conversion_contacted_interested_pct": 25,
+    "conversion_control_pct": 5,
+    "margin_per_policy_brl": 300,
+    "cost_per_attempt_brl": 4,
+    "fixed_cost_brl": 10000,
+    "calls": 20000
+  }
+}

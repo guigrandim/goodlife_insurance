@@ -1,6 +1,17 @@
 # Data
 /data/
 
+# Build React servido pela Vercel em conjunto com o Flask
+/deploy/public/index.html
+/deploy/public/asset-manifest.json
+/deploy/public/manifest.json
+/deploy/public/robots.txt
+/deploy/public/apple-icon.png
+/deploy/public/favicon.ico
+/deploy/public/logo192.png
+/deploy/public/logo512.png
+/deploy/public/static/
+
 # Mac OS-specific storage files
 .DS_Store
 

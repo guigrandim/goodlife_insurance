@@ -1,0 +1,17 @@
+# Etapa 09 — Métricas e resultados
+
+**CRISP-DM | Avaliação**
+
+Medir em teste reservado a capacidade do ranking de identificar interessados e estimar o volume de tentativas que maximiza o lucro nas condições de campanha. Entregar um ranking por cliente e uma análise de cobertura e retorno para Comercial e Finanças.
+
+**Insumos.** Base auditada e manifesto da Etapa 02, teste reservado em `data/processed/insurance_test.csv`, preparação da Etapa 05, XGBoost Classificador com Boruta aprovado na Etapa 08 e premissas financeiras da Etapa 01. A carteira de referência é provisória e tem 381.109 clientes.
+
+| Subetapa | Entrega e critérios de aceite |
+|---|---|
+| 09.01 — Avaliação final | Reaprender preparação e Boruta e ajustar o XGBoost em treino + validação. Aplicar ao teste o score bruto de `predict_proba` para `response = 1`, aprovado na comparação de calibração, e o limiar de classificação da Etapa 08 com sua precisão original. Reportar Precision, Recall, F1, average precision, Brier, curva de calibração e ganhos acumulados. Comparar com seleção aleatória nos mesmos cortes, incluindo Precision@k, Recall@k e lift. Conferir IDs, volumes, prevalência, classe positiva, ordem e ausência de sobreposição. |
+| 09.02 — ROI por corte | Usar o ranking de desenvolvimento para fixar a recomendação por cenário antes de avaliar o teste. No teste, medir os cortes fixados e o teto e mostrar curvas por faixa e acumuladas de interessados, tentativas, apólices incrementais, faturamento, custos, lucro e ROI. Comparar com o sorteio no mesmo volume e informar contribuição da faixa seguinte. Mostrar sensibilidade às premissas e à política de rediscagem. |
+| 09.03 — Perguntas de negócio | Encontrar o menor corte do teste com Recall@k ≥ 80% e projetar o volume na carteira usando a fração equivalente. Reportar a cobertura no teto e no corte econômico e, quando houver diferença, quantificar quantos clientes e tentativas adicionais seriam necessários sob a política assumida. Separar interessados selecionados de interessados efetivamente contatados, estimados a partir do alcance. |
+
+**Ranking por cliente.** Entregar uma tabela no notebook e um CSV local do teste, com posição, ID, probabilidade de interesse, interessados esperados acumulados e indicação de inclusão no corte recomendado. Ordenar por probabilidade decrescente e desempatar por ID crescente. A soma usa as probabilidades do modelo. Na avaliação, confrontar esse total esperado com o interesse observado. A base disponível mede interesse declarado. Emissão e efeito incremental da ligação dependem das premissas comerciais ou de dados de campanha. A carteira operacional deve ser pontuada com o modelo final quando for disponibilizada.
+
+**Capacidade e política.** Traduzir 20.000 tentativas na carteira em fração equivalente da amostra. No cenário de uma tentativa por cliente, o recorte esperado de 76.222 clientes implica top 4.000. Para rediscagens, declarar o alcance e o consumo de tentativas assumidos e recalcular os clientes selecionáveis. Buscar o máximo lucro incremental em desenvolvimento, incluindo zero e usando o menor volume em caso de empate. Avaliar uma grade ampla e refinar perto dos cortes candidatos antes de fixá-los. Usar no teste os cortes fixados e rotular as demais curvas como diagnóstico.
