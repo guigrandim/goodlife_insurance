@@ -18,25 +18,25 @@
     {% if notice %}<p class="notice" role="alert">{{ notice }}</p>{% endif %}
 
     <section class="project-dashboard" aria-labelledby="project-title">
-      <div class="section-heading"><div><p class="eyebrow">RESULTADOS DO ESTUDO</p><h2 id="project-title">O ranking prioriza os contatos com maior interesse</h2></div><span class="tag">Teste reservado ? {{ "{:,.0f}".format(project.test.customers).replace(",", ".") }} clientes</span></div>
-      <p>O modelo estima interesse declarado na pesquisa. A compra e o retorno financeiro abaixo s?o proje??es baseadas nas premissas do piloto, n?o resultados de vendas observados.</p>
+      <div class="section-heading"><div><p class="eyebrow">RESULTADOS DO ESTUDO</p><h2 id="project-title">O ranking prioriza os contatos com maior interesse</h2></div><span class="tag">Teste reservado · {{ "{:,.0f}".format(project.test.customers).replace(",", ".") }} clientes</span></div>
+      <p>O modelo estima interesse declarado na pesquisa. A compra e o retorno financeiro abaixo são projeções baseadas nas premissas do piloto, não resultados de vendas observados.</p>
       <div class="kpi-grid">
-        <article class="metric"><span>Precis?o no top 4.000</span><strong>{{ "%.2f"|format(project.top_k.ranking_precision_pct) }}%</strong><small>contra {{ "%.2f"|format(project.top_k.random_precision_pct) }}% no sorteio</small></article>
+        <article class="metric"><span>Precisão no top 4.000</span><strong>{{ "%.2f"|format(project.top_k.ranking_precision_pct) }}%</strong><small>contra {{ "%.2f"|format(project.top_k.random_precision_pct) }}% no sorteio</small></article>
         <article class="metric"><span>Interessados adicionais</span><strong>{{ "{:,.0f}".format(project.top_k.additional_interested).replace(",", ".") }}</strong><small>no mesmo corte de 4.000</small></article>
-        <article class="metric"><span>Lift sobre sorteio</span><strong>{{ "%.2f"|format(project.top_k.lift) }}?</strong><small>no teste reservado</small></article>
-        <article class="metric"><span>Lucro incremental simulado</span><strong>R$ {{ "{:,.0f}".format(project.roi[1].incremental_profit).replace(",", ".") }}</strong><small>cen?rio base ? 20.000 tentativas</small></article>
+        <article class="metric"><span>Lift sobre sorteio</span><strong>{{ "%.2f"|format(project.top_k.lift) }}×</strong><small>no teste reservado</small></article>
+        <article class="metric"><span>Lucro incremental simulado</span><strong>R$ {{ "{:,.0f}".format(project.roi[1].incremental_profit).replace(",", ".") }}</strong><small>cenário base · 20.000 tentativas</small></article>
       </div>
       <div class="dashboard-grid">
-        <figure class="card chart"><figcaption>Interessados identificados no top 4.000</figcaption><canvas id="topk-chart" aria-label="Compara??o entre ranking e sorteio"></canvas></figure>
-        <figure class="card chart"><figcaption>Lucro incremental projetado por cen?rio</figcaption><canvas id="roi-chart" aria-label="Lucro incremental nos cen?rios financeiros"></canvas></figure>
+        <figure class="card chart"><figcaption>Interessados identificados no top 4.000</figcaption><canvas id="topk-chart" aria-label="Comparação entre ranking e sorteio"></canvas></figure>
+        <figure class="card chart"><figcaption>Lucro incremental projetado por cenário</figcaption><canvas id="roi-chart" aria-label="Lucro incremental nos cenários financeiros"></canvas></figure>
       </div>
-      <details class="card assumptions"><summary>Ver resultados, premissas financeiras e limita??es</summary>
-        <div class="table-scroll"><table><thead><tr><th>M?trica no teste reservado</th><th>Resultado</th></tr></thead><tbody>
-          <tr><td>Preval?ncia de interesse</td><td>{{ "%.2f"|format(project.test.positive_rate_pct) }}%</td></tr><tr><td>Recall no top 4.000</td><td>{{ "%.2f"|format(project.top_k.ranking_recall_pct) }}%</td></tr><tr><td>Brier do modelo / baseline</td><td>{{ "%.4f"|format(project.test.brier_model) }} / {{ "%.4f"|format(project.test.brier_baseline) }}</td></tr><tr><td>Para selecionar 80% dos interessados</td><td>{{ "{:,.0f}".format(project.coverage.attempts).replace(",", ".") }} tentativas; {{ "{:,.0f}".format(project.coverage.over_limit).replace(",", ".") }} acima da capacidade</td></tr>
+      <details class="card assumptions"><summary>Ver resultados, premissas financeiras e limitações</summary>
+        <div class="table-scroll"><table><thead><tr><th>Métrica no teste reservado</th><th>Resultado</th></tr></thead><tbody>
+          <tr><td>Prevalência de interesse</td><td>{{ "%.2f"|format(project.test.positive_rate_pct) }}%</td></tr><tr><td>Recall no top 4.000</td><td>{{ "%.2f"|format(project.top_k.ranking_recall_pct) }}%</td></tr><tr><td>Brier do modelo / baseline</td><td>{{ "%.4f"|format(project.test.brier_model) }} / {{ "%.4f"|format(project.test.brier_baseline) }}</td></tr><tr><td>Para selecionar 80% dos interessados</td><td>{{ "{:,.0f}".format(project.coverage.attempts).replace(",", ".") }} tentativas; {{ "{:,.0f}".format(project.coverage.over_limit).replace(",", ".") }} acima da capacidade</td></tr>
         </tbody></table></div>
-        <h3>Cen?rios de ROI para {{ "{:,.0f}".format(project.assumptions.calls).replace(",", ".") }} tentativas</h3>
-        <div class="table-scroll"><table><thead><tr><th>Cen?rio</th><th>Ap?lices incrementais</th><th>Custo campanha</th><th>Lucro incremental</th><th>ROI</th></tr></thead><tbody>{% for scenario in project.roi %}<tr><td>{{ scenario.scenario }}</td><td>{{ scenario.incremental_policies }}</td><td>R$ {{ "{:,.0f}".format(scenario.campaign_cost).replace(",", ".") }}</td><td>R$ {{ "{:,.0f}".format(scenario.incremental_profit).replace(",", ".") }}</td><td>{{ "%.2f"|format(scenario.roi_pct) }}%</td></tr>{% endfor %}</tbody></table></div>
-        <p>Premissas: alcance {{ project.assumptions.reach_pct }}%, convers?o ap?s contato {{ project.assumptions.conversion_contacted_interested_pct }}% entre interessados alcan?ados, contrafactual {{ project.assumptions.conversion_control_pct }}%, margem de R$ {{ project.assumptions.margin_per_policy_brl }} por ap?lice, R$ {{ project.assumptions.cost_per_attempt_brl }} por tentativa e R$ {{ "{:,.0f}".format(project.assumptions.fixed_cost_brl).replace(",", ".") }} de custo fixo. Valores financeiros s?o simula??es; precisam de valida??o por Vendas e Finan?as e piloto randomizado.</p>
+        <h3>Cenários de ROI para {{ "{:,.0f}".format(project.assumptions.calls).replace(",", ".") }} tentativas</h3>
+        <div class="table-scroll"><table><thead><tr><th>Cenário</th><th>Apólices incrementais</th><th>Custo campanha</th><th>Lucro incremental</th><th>ROI</th></tr></thead><tbody>{% for scenario in project.roi %}<tr><td>{{ scenario.scenario }}</td><td>{{ scenario.incremental_policies }}</td><td>R$ {{ "{:,.0f}".format(scenario.campaign_cost).replace(",", ".") }}</td><td>R$ {{ "{:,.0f}".format(scenario.incremental_profit).replace(",", ".") }}</td><td>{{ "%.2f"|format(scenario.roi_pct) }}%</td></tr>{% endfor %}</tbody></table></div>
+        <p>Premissas: alcance {{ project.assumptions.reach_pct }}%, conversão após contato {{ project.assumptions.conversion_contacted_interested_pct }}% entre interessados alcançados, contrafactual {{ project.assumptions.conversion_control_pct }}%, margem de R$ {{ project.assumptions.margin_per_policy_brl }} por apólice, R$ {{ project.assumptions.cost_per_attempt_brl }} por tentativa e R$ {{ "{:,.0f}".format(project.assumptions.fixed_cost_brl).replace(",", ".") }} de custo fixo. Valores financeiros são simulações; precisam de validação por Vendas e Finanças e piloto randomizado.</p>
       </details>
       <script id="project-data" type="application/json">{{ project|tojson }}</script>
     </section>
