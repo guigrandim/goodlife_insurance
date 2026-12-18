@@ -1,6 +1,6 @@
 # Etapa 10 — Plano de execução
 
-**Estado:** 10.01 e 10.02 validadas pelo usuário. A integração React + Flask e os artefatos Python do modelo estão no repositório. A validação local de 10.03 confirmou API, CSV, lote misto, categoria inédita e UTF-8 no template de fallback. O projeto `viva-melhor-cross-sell` está ligado ao repositório no time correto, com `deploy/` como raiz, arquivos externos habilitados, Node 24.x e `main` como branch de produção. A prévia do commit `cfe63f5` da branch `feat/vercel-react-flask` compilou e está `READY` em https://viva-melhor-cross-sell-ib3h2cf00-guilhermegrandim.vercel.app. Os checks HTTP confirmaram a interface SPA, o CSV de exemplo e o método POST da API. A promoção para produção aguarda a revisão do usuário; a API ainda precisa de um POST remoto de ponta a ponta.
+**Estado:** 10.01 e 10.02 validadas pelo usuário. A integração React + Flask e os artefatos Python do modelo estão no repositório. A validação local de 10.03 confirmou API, CSV, lote misto, categoria inédita e UTF-8 no template de fallback. O projeto `viva-melhor-cross-sell` está ligado ao repositório no time correto, com `deploy/` como raiz, arquivos externos habilitados, Node 24.x e `main` como branch de produção. Após o relato de tela em branco, a investigação confirmou que o HTML era servido, mas o JavaScript e o CSS retornavam 404 porque `includeFiles` incluía somente `public/index.html`. O padrão foi corrigido para `public/**`. O commit `769dfff` foi publicado em produção; o deployment `dpl_DrYgze66TV7R1pszMZJGANBV38CK` está `READY` em https://viva-melhor-cross-sell.vercel.app. Os checks HTTP confirmaram 200 para HTML, JS, CSS e CSV. Falta conferir a renderização no navegador do usuário e enviar uma previsão remota de ponta a ponta.
 
 ## 10.01 — Apresentação final
 - [x] Resultados e premissas reconciliados com as Etapas 01 e 09; resumo para Vendas e Finanças em etapa-10-apresentacao.md.
@@ -38,7 +38,9 @@
 - [x] Confirmar a branch de produção configurada no projeto Vercel como `main`.
 - [x] Criar prévia do commit `cfe63f5` da branch `feat/vercel-react-flask`; deployment `dpl_CSBmmF2ci54Z8Q2onSEU5WWG3Uxo` chegou a `READY`. A primeira tentativa automática em produção foi cancelada antes de concluir; uma prévia de `main` falhou porque esse commit não contém a pasta `deploy/`. Nenhum deployment foi promovido a produção.
 - [x] Conferir HTTP na prévia: `/` e `/admin/dashboard` retornam 200 com shell React; `/modelo.csv` retorna 200 com cabeçalho esperado; `GET /api/predict` retorna 405 e `Allow: POST, OPTIONS`, confirmando o método configurado. O POST remoto ainda depende de teste interativo pela interface.
-- [ ] Revisar a prévia, testar uma pontuação individual e o CSV, e validar o acesso autenticado do navegador.
-- [ ] Revisar a prévia antes de publicar em produção.
+- [x] Reproduzir a tela em branco: HTML 200, assets JS/CSS 404. Atualizar `functions.app.includeFiles` de `public/index.html` para `public/**` no commit `769dfff`.
+- [x] Validar na prévia corrigida e em produção: HTML 200, JS 200, CSS 200, CSV 200; `GET /api/predict` retorna 405 com `Allow: POST, OPTIONS`.
+- [x] Publicar em `main` após autorização explícita do usuário; deployment `dpl_DrYgze66TV7R1pszMZJGANBV38CK` está `READY` e possui os aliases `viva-melhor-cross-sell.vercel.app` e `viva-melhor-cross-sell-guilhermegrandim.vercel.app`.
+- [ ] Confirmar no navegador do usuário que a interface React renderiza e testar uma previsão remota individual e CSV. O host do navegador não ficou disponível ao MCP nesta sessão.
 
 Para iniciar localmente, rode app.py na raiz e npm start em frontend_model/paper-dashboard-react-main. Abra http://localhost:3000. O React encaminha chamadas de API ao Flask em http://127.0.0.1:5000.
