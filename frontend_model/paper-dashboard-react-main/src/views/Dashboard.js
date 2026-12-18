@@ -71,9 +71,9 @@ function GainChart({ curve }) {
       {
         label: "Score acumulado",
         data: curve.map((point) => point[1]),
-        borderColor: "#087f78",
+        borderColor: "#17657b",
         backgroundColor: "rgba(8, 127, 120, 0.1)",
-        fill: true,
+        fill: false,
         pointRadius: 0,
         borderWidth: 2.5,
         tension: 0.2,
@@ -81,7 +81,7 @@ function GainChart({ curve }) {
       {
         label: "Sem ordenação",
         data: curve.map((point) => point[0]),
-        borderColor: "#a7b4b6",
+        borderColor: "#748397",
         borderDash: [5, 5],
         pointRadius: 0,
         borderWidth: 1.5,
@@ -93,7 +93,7 @@ function GainChart({ curve }) {
     maintainAspectRatio: false,
     interaction: { intersect: false, mode: "index" },
     plugins: {
-      legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+      legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, color: "#425165" } },
       tooltip: {
         callbacks: {
           label: (item) => " " + item.dataset.label + ": " + Number(item.raw).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%",
@@ -101,12 +101,14 @@ function GainChart({ curve }) {
       },
     },
     scales: {
-      x: { title: { display: true, text: "% da base selecionada" }, grid: { display: false } },
+      x: { title: { color: "#425165", display: true, text: "% da base selecionada" }, grid: { display: false } },
       y: {
+        border: { dash: [3, 4] },
+        grid: { color: "#e5eaf0" },
         min: 0,
         max: 100,
-        title: { display: true, text: "% do score acumulado" },
-        ticks: { callback: (value) => value + "%" },
+        title: { color: "#425165", display: true, text: "% do score acumulado" },
+        ticks: { color: "#536477", callback: (value) => value + "%" },
       },
     },
   };
@@ -121,7 +123,7 @@ function RankedResults({ result, isBatch }) {
     <section className="result-panel" aria-live="polite">
       <div className="section-heading compact-heading">
         <div>
-          <span className="eyebrow">RESULTADO DA PONTUAÇÃO</span>
+
           <h3>{isBatch ? "Clientes ordenados por score" : "Pontuação do cliente"}</h3>
         </div>
         <span className="result-count">{validRows.length} válido(s)</span>
@@ -148,12 +150,6 @@ function RankedResults({ result, isBatch }) {
 
       {isBatch && validRows.length > 0 && (
         <>
-          {result.curve && result.curve.length > 1 && (
-            <div className="result-chart-wrap">
-              <p className="chart-caption">Score acumulado conforme a lista avança na base ranqueada.</p>
-              <GainChart curve={result.curve} />
-            </div>
-          )}
           <div className="table-scroll">
             <table className="ranking-table">
               <thead>
@@ -180,6 +176,12 @@ function RankedResults({ result, isBatch }) {
               </tbody>
             </table>
           </div>
+          {result.curve && result.curve.length > 1 && (
+            <div className="result-chart-wrap">
+              <p className="chart-caption">Score acumulado conforme a lista avança na base ranqueada.</p>
+              <GainChart curve={result.curve} />
+            </div>
+          )}
         </>
       )}
 
@@ -259,8 +261,8 @@ function Dashboard() {
     <div className="page-stack">
       <section className="page-intro">
         <div>
-          <span className="eyebrow">FERRAMENTA DE PRIORIZAÇÃO</span>
-          <h2>Encontre os clientes com maior propensão de interesse</h2>
+
+          <h2 className="ts-title">Priorize clientes para a campanha</h2>
           <p>Informe os dados de um cliente ou envie um CSV para gerar uma lista priorizada para a campanha de seguro veicular.</p>
         </div>
         <div className="intro-side-note">
@@ -269,39 +271,10 @@ function Dashboard() {
         </div>
       </section>
 
-      <section className="model-note">
-        <span className="note-mark" aria-hidden="true">i</span>
-        <p>
-          O score estima o <strong>interesse declarado</strong> na pesquisa. Contato, emissão de apólice e faturamento são resultados distintos.
-        </p>
-      </section>
-
-      <section className="panel-card">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">DADOS DO MODELO</span>
-            <h3>O que informar</h3>
-          </div>
-          <span className="subtle-count">10 variáveis</span>
-        </div>
-        <div className="feature-grid">
-          {features.map(([label, key, description], index) => (
-            <article className="feature-item" key={key}>
-              <span className="feature-index">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <h4>{label} <code>{key}</code></h4>
-                <p>{description}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p className="field-footnote">Os intervalos de região, canal e tempo de relacionamento são os observados na base de desenvolvimento. O canal deve refletir o histórico da apólice de saúde.</p>
-      </section>
-
       <section className="panel-card scoring-card">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">GERAR SCORE</span>
+
             <h3>Enviar dados para pontuação</h3>
           </div>
           <div className="mode-switch" role="tablist" aria-label="Formato de entrada">
@@ -422,6 +395,27 @@ function Dashboard() {
       </section>
 
       {result && <RankedResults result={result} isBatch={result.batch} />}
+      <details className="panel-card field-guide">
+        <summary>Consultar campos e valores aceitos</summary>
+        <div className="section-heading">
+          <div>
+
+            <h3>O que informar</h3>
+          </div>
+          <span className="subtle-count">10 variáveis</span>
+        </div>
+        <div className="feature-grid">
+          {features.map(([label, key, description]) => (
+            <article className="feature-item" key={key}>
+              <div>
+                <h4>{label} <code>{key}</code></h4>
+                <p>{description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="field-footnote">Os intervalos de região, canal e tempo de relacionamento são os observados na base de desenvolvimento. O canal deve refletir o histórico da apólice de saúde.</p>
+      </details>
     </div>
   );
 }
