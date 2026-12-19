@@ -7,6 +7,8 @@ A Viva Melhor S.A., seguradora fictícia deste estudo, tem capacidade para 20 mi
 ![XGBoost](https://img.shields.io/badge/XGBoost-3.4-006ACC)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
+**[Acesse o projeto online](https://viva-melhor-cross-sell.vercel.app/)** · Pontuação de clientes e simulação de ROI.
+
 ### 🎯 Destaques
 
 - **1.663 interessados no top 4.000 do teste**, frente a 509 em um sorteio com o mesmo volume. O ranking teve precisão de **41,58%** e lift de **3,39×** frente à prevalência do teste.
