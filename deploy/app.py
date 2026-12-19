@@ -4,7 +4,7 @@ import io
 import json
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, redirect, render_template, request, send_from_directory
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from inference import FIELDS, MAX_ROWS, predict
@@ -28,6 +28,8 @@ def react_shell():
 
 @app.get("/")
 def index():
+    if (PUBLIC_DIR / "index.html").is_file():
+        return redirect("/admin/dashboard")
     return react_shell()
 
 
