@@ -23,4 +23,14 @@
 - [x] Menor corte com Recall ≥ 80%: top 23.782 no teste, equivalente a 118.910 tentativas. O teto e o corte econômico base cobrem 17,80%. A meta exigiria 98.910 tentativas além do teto.
 - [x] Incerteza amostral estimada com 400 reamostragens e ranking fixo. Uma tentativa por cliente projeta cerca de 4.070 interessados contatados no cenário base. Os resultados de contato, emissão e lucro dependem das premissas registradas. Subetapa e encerramento validados pelo usuário.
 
+### Segunda rodada do CRISP-DM na 09.02
+
+- [x] Diagnóstico inicial somente leitura. Os 4.000 scores do topo têm média de 40,6972%. A projeção para 20.000 posições resulta em 8.139,45 interessados esperados, 813,94 apólices incrementais, R$ 244.183,37 de margem e R$ 90.000 de custo. O lucro é R$ 154.183,37 e o ROI, 171,31%. Com ganho de emissão de 10 p.p. em vez de 20 p.p., o ROI no teto cai para 35,66%. O equilíbrio no teto exige ganho de aproximadamente 7,37 p.p., mantidas as demais premissas.
+- [x] Revisão aprovada pelo usuário. MCP confirmado com edição, execução e salvamento de uma célula em notebook descartável.
+- [x] Célula de auditoria executada e salva pelo MCP. O ranking salvo reproduziu R$ 154.183,37 e ROI de 171,31%.
+- [x] Reutilizado o auxiliar financeiro existente da célula 0.1, com uma tentativa por linha. Conferidos os 40 cortes de 500 tentativas, custo fixo único, corte zero e lucro no teto. O primeiro corte sem prejuízo no cenário base foi 940 e a última tentativa acrescentou R$ 7,11.
+- [ ] Células da 09.02: aplicar ao desenvolvimento, comparar cortes inteiros com zero e fixar o menor volume de lucro máximo. Avaliar esse corte no teste e distinguir posições da amostra de posições projetadas na carteira.
+- [x] Sensibilidade ao ganho de emissão e gráfico do ranking contra sorteio executados pelo MCP. Ganho de 5 p.p. levou a corte diagnóstico zero. A simulação preservou o corte de desenvolvimento de 20.000 da primeira rodada. O recálculo em desenvolvimento ficou preparado para quando os scores da 09.01 estiverem disponíveis no kernel.
+- [ ] Conferir a identidade entre soma individual e cálculo agregado sob premissas constantes, custo fixo único, teto, caso sem campanha, desempates e ausência de alterações no ranking. Apresentar resultados para validação.
+
 Executar e conferir uma célula por vez pelo MCP. Centralizar imports em 0.0 e novos auxiliares em 0.1. Registrar o aceite antes de iniciar a próxima subetapa.

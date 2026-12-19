@@ -60,13 +60,16 @@ export function financialOutcome(calls, scenario, ranked = true) {
   };
 }
 
-export function findBestCut(scenario) {
-  let best = financialOutcome(0, scenario);
-  for (let calls = 100; calls <= MODEL_RESULTS.callCapacity; calls += 100) {
+export function createProfitByAttempt(scenario) {
+  let previous = financialOutcome(0, scenario);
+  const cuts = [{ ...previous, marginalMargin: null, marginalProfit: null }];
+  for (let calls = 1; calls <= MODEL_RESULTS.callCapacity; calls += 1) {
     const current = financialOutcome(calls, scenario);
-    if (current.profit > best.profit) best = current;
+    const marginalMargin = current.margin - previous.margin;
+    cuts.push({ ...current, marginalMargin, marginalProfit: marginalMargin - scenario.costPerAttempt });
+    previous = current;
   }
-  return best;
+  return cuts;
 }
 
 export function createProfitCurve(scenario) {

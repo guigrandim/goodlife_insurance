@@ -12,7 +12,7 @@ import {
 } from "chart.js";
 import gainCurve from "data/test-gain-curve.json";
 import { MODEL_RESULTS, ROI_SCENARIOS } from "data/project-results";
-import { createProfitCurve, financialOutcome, findBestCut } from "utils/roi";
+import { createProfitByAttempt, createProfitCurve, financialOutcome } from "utils/roi";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
@@ -22,8 +22,10 @@ const currency = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 0,
 });
 
-function money(value) {
-  return currency.format(value || 0);
+const currencyWithCents = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+function money(value, digits = 0) {
+  return (digits === 2 ? currencyWithCents : currency).format(value || 0);
 }
 
 function decimal(value, digits = 1) {
@@ -234,8 +236,32 @@ function Results() {
   const [scenarioKey, setScenarioKey] = React.useState("base");
   const [calls, setCalls] = React.useState(MODEL_RESULTS.callCapacity);
   const scenario = ROI_SCENARIOS.find((item) => item.key === scenarioKey) || ROI_SCENARIOS[1];
-  const current = financialOutcome(calls, scenario);
-  const bestCut = findBestCut(scenario);
+  const cuts = React.useMemo(() => createProfitByAttempt(scenario), [scenario]);
+  const current = cuts[calls];
+  const bestCut = React.useMemo(
+    () => cuts.reduce((best, cut) => cut.profit > best.profit ? cut : best),
+    [cuts],
+  );
+  const breakEven = React.useMemo(
+    () => cuts.find((cut) => cut.calls > 0 && cut.profit >= 0),
+    [cuts],
+  );
+  const nearbyCuts = cuts.slice(Math.max(0, calls - 2), calls + 3);
+  const exportCuts = () => {
+    const number = (value) => value === null ? "" : value.toFixed(4).replace(".", ",");
+    const header = "Tentativas;Margem da tentativa (BRL);Custo da tentativa (BRL);Contribuição da tentativa (BRL);Custo fixo acumulado (BRL);Custo acumulado (BRL);Lucro acumulado (BRL);ROI (%)";
+    const rows = cuts.map((cut) => [
+      cut.calls, number(cut.marginalMargin), number(cut.calls ? scenario.costPerAttempt : 0),
+      number(cut.marginalProfit), number(cut.calls ? scenario.fixedCost : 0),
+      number(cut.campaignCost), number(cut.profit), number(cut.roiPct),
+    ].join(";"));
+    const url = URL.createObjectURL(new Blob(["\uFEFF", [header, ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lucro-por-tentativa-${scenario.key}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const randomOutcome = financialOutcome(calls, scenario, false);
   const profitDifference = current.profit - randomOutcome.profit;
   const liftAgainstDraw = MODEL_RESULTS.topKInterested / MODEL_RESULTS.topKRandomInterested;
@@ -322,6 +348,30 @@ function Results() {
           <ExecutiveMetric label="Interessados alcançados" value={decimal(current.reachedInterested, 0)} detail={"Estimativa com alcance de " + decimal(scenario.reach * 100, 0) + "%"} tone="metric-muted" />
         </div>
 
+        <section className="results-block" aria-labelledby="profit-by-attempt">
+          <div className="section-heading">
+            <h3 id="profit-by-attempt">Etapa 09.02 · Lucro acumulado por tentativa</h3>
+            <button type="button" className="primary-button" onClick={exportCuts}>Exportar todos os cortes em CSV</button>
+          </div>
+          <p>Use o campo de ligações para consultar qualquer corte de 0 a 20.000. A tabela mostra a posição selecionada e as posições vizinhas, projetadas a partir do ranking do teste.</p>
+          <p>{breakEven ? `Primeiro corte sem prejuízo neste cenário: ${breakEven.calls.toLocaleString("pt-BR")} tentativas.` : "Nenhum volume positivo cobre os custos neste cenário."} O custo fixo de {money(scenario.fixedCost)} entra uma única vez, na primeira tentativa.</p>
+          <div className="table-scroll">
+            <table className="ranking-table">
+              <thead><tr><th scope="col">Tentativas</th><th scope="col">Margem da tentativa</th><th scope="col">Contribuição após custo da tentativa</th><th scope="col">Lucro acumulado</th><th scope="col">ROI acumulado</th></tr></thead>
+              <tbody>
+                {nearbyCuts.map((cut) => (
+                  <tr key={cut.calls} aria-current={cut.calls === calls ? "true" : undefined}>
+                    <td>{cut.calls.toLocaleString("pt-BR")}{cut.calls === calls && " (selecionado)"}</td>
+                    <td>{cut.calls ? money(cut.marginalMargin, 2) : "—"}</td>
+                    <td>{cut.calls ? money(cut.marginalProfit, 2) : "—"}</td>
+                    <td>{money(cut.profit, 2)}</td>
+                    <td>{cut.roiPct === null ? "—" : decimal(cut.roiPct, 2) + "%"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
         <div className="assumption-strip">
           <div><strong>Premissas do cenário {scenario.name.toLowerCase()}</strong><span>Alcance {decimal(scenario.reach * 100, 0)}% · emissão entre interessados contatados {decimal(scenario.emissionWithInterest * 100, 0)}% · emissão sem contato {decimal(scenario.emissionWithoutContactInterest * 100, 0)}%</span></div>
           <div><strong>Economia por apólice</strong><span>Receita {money(scenario.revenuePerPolicy)} · margem {money(scenario.marginPerPolicy)}</span></div>
