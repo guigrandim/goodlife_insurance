@@ -12,7 +12,9 @@ import {
 } from "chart.js";
 import gainCurve from "data/test-gain-curve.json";
 import { MODEL_RESULTS, ROI_SCENARIOS } from "data/project-results";
-import { createProfitByAttempt, createProfitCurve, financialOutcome } from "utils/roi";
+import {
+  createProfitByAttempt, createProfitCurve, financialOutcome, maxProfitableCost, parseAttemptCost, summarizeCuts,
+} from "utils/roi";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
@@ -140,7 +142,7 @@ const selectedVolumeMarker = {
     ctx.strokeStyle = "#172236";
     ctx.lineWidth = 2;
     ctx.stroke();
-    const label = selection.calls.toLocaleString("pt-BR") + " ligações · " + money(selection.profit);
+    const label = selection.calls.toLocaleString("pt-BR") + " ligações · " + money(selection.profit, 2);
     ctx.font = '600 12px "Public Sans", sans-serif';
     const width = ctx.measureText(label).width + 16;
     const left = Math.max(0, Math.min(chart.width - width, x - width / 2));
@@ -208,7 +210,7 @@ function ProfitCurve({ scenario, selectedCalls, bestCalls, selectedProfit }) {
             if (calls === bestCalls) markers.push("melhor corte");
             return [volume, ...markers].join(" · ");
           },
-          label: (item) => " " + item.dataset.label + ": " + money(item.parsed.y),
+          label: (item) => " " + item.dataset.label + ": " + money(item.parsed.y, 2),
         },
       },
     },
@@ -234,19 +236,24 @@ function ProfitCurve({ scenario, selectedCalls, bestCalls, selectedProfit }) {
 
 function Results() {
   const [scenarioKey, setScenarioKey] = React.useState("base");
+  const [costInput, setCostInput] = React.useState(() => decimal(ROI_SCENARIOS[1].costPerAttempt, 2));
   const [calls, setCalls] = React.useState(MODEL_RESULTS.callCapacity);
-  const scenario = ROI_SCENARIOS.find((item) => item.key === scenarioKey) || ROI_SCENARIOS[1];
-  const cuts = React.useMemo(() => createProfitByAttempt(scenario), [scenario]);
-  const current = cuts[calls];
-  const bestCut = React.useMemo(
-    () => cuts.reduce((best, cut) => cut.profit > best.profit ? cut : best),
-    [cuts],
+  const referenceScenario = ROI_SCENARIOS.find((item) => item.key === scenarioKey);
+  const costPerAttempt = parseAttemptCost(costInput);
+  const scenario = React.useMemo(
+    () => costPerAttempt === null ? null : { ...referenceScenario, costPerAttempt },
+    [referenceScenario, costPerAttempt],
   );
-  const breakEven = React.useMemo(
-    () => cuts.find((cut) => cut.calls > 0 && cut.profit >= 0),
-    [cuts],
-  );
-  const nearbyCuts = cuts.slice(Math.max(0, calls - 2), calls + 3);
+  const cuts = React.useMemo(() => scenario && createProfitByAttempt(scenario), [scenario]);
+  const { bestCut, breakEven, lastProfitableCut } = React.useMemo(() => cuts ? summarizeCuts(cuts) : {}, [cuts]);
+  const current = cuts?.[calls];
+  const nearbyCuts = cuts?.slice(Math.max(0, calls - 2), calls + 3);
+  const costLimit = current ? maxProfitableCost(current, scenario.fixedCost) : null;
+  const changeScenario = (event) => {
+    const nextScenario = ROI_SCENARIOS.find((item) => item.key === event.target.value);
+    setScenarioKey(nextScenario.key);
+    setCostInput(decimal(nextScenario.costPerAttempt, 2));
+  };
   const exportCuts = () => {
     const number = (value) => value === null ? "" : value.toFixed(4).replace(".", ",");
     const header = "Tentativas;Margem da tentativa (BRL);Custo da tentativa (BRL);Contribuição da tentativa (BRL);Custo fixo acumulado (BRL);Custo acumulado (BRL);Lucro acumulado (BRL);ROI (%)";
@@ -262,15 +269,15 @@ function Results() {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const randomOutcome = financialOutcome(calls, scenario, false);
-  const profitDifference = current.profit - randomOutcome.profit;
+  const randomOutcome = scenario && financialOutcome(calls, scenario, false);
+  const profitDifference = current && current.profit - randomOutcome.profit;
   const liftAgainstDraw = MODEL_RESULTS.topKInterested / MODEL_RESULTS.topKRandomInterested;
   const thresholdPct = MODEL_RESULTS.threshold * 100;
-  const simulationCsv = [
-    "Cenário;Ligações;Apólices estimadas;Receita;Custo;Lucro;ROI (%)",
-    [scenario.name, current.calls, decimal(current.incrementalPolicies),
+  const simulationCsv = current && [
+    "Cenário;Ligações;Custo por tentativa (BRL);Apólices estimadas;Receita;Custo;Lucro;ROI (%)",
+    [scenario.name, current.calls, decimal(costPerAttempt, 2), decimal(current.incrementalPolicies),
       decimal(current.revenue, 2), decimal(current.campaignCost, 2),
-      decimal(current.profit, 2), current.roiPct === null ? "" : decimal(current.roiPct)].join(";"),
+      decimal(current.profit, 2), current.roiPct === null ? "" : decimal(current.roiPct, 2)].join(";"),
   ].join("\r\n");
 
   return (
@@ -284,9 +291,9 @@ function Results() {
         <div className="intro-side-note">
           <span>Modelo final</span>
           <strong>{MODEL_RESULTS.model}</strong>
-          <a download="simulacao-campanha.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + simulationCsv)}>
+          {simulationCsv && <a download="simulacao-campanha.csv" href={"data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + simulationCsv)}>
             Exportar simulação em CSV
-          </a>
+          </a>}
         </div>
       </section>
 
@@ -296,20 +303,21 @@ function Results() {
 
             <h3>Simule o lucro da campanha</h3>
             <p>Escolha um cenário e ajuste o número de ligações. Compare o lucro estimado com o melhor volume simulado.</p>
+            <p><strong>ROI simulado.</strong> Receita, margem e custos são valores ilustrativos propostos na Etapa 01. A base de pesquisa informa interesse declarado. Use o simulador para explorar como o retorno da campanha varia com o cenário e o número de ligações.</p>
           </div>
         </div>
 
         <div className="campaign-spotlight">
           <div className="campaign-evidence">
-          <div className="spotlight-profit" aria-live="polite">
+          {current && <div className="spotlight-profit" aria-live="polite">
             <span>Lucro estimado no volume escolhido</span>
-            <strong className={current.profit < 0 ? "profit-loss" : ""}>{money(current.profit)}</strong>
+            <strong className={current.profit < 0 ? "profit-loss" : ""}>{money(current.profit, 2)}</strong>
             <span>{calls.toLocaleString("pt-BR")} ligações no cenário {scenario.name.toLowerCase()}</span>
-            <span>Sorteio no mesmo volume: {money(randomOutcome.profit)}. Diferença entre ranking e sorteio: {money(profitDifference)}.</span>
-          </div>
-        <div className="roi-chart-container">
+            <span>Sorteio no mesmo volume: {money(randomOutcome.profit, 2)}. Diferença entre ranking e sorteio: {money(profitDifference, 2)}.</span>
+          </div>}
+        {current && <div className="roi-chart-container">
           <ProfitCurve scenario={scenario} selectedCalls={calls} bestCalls={bestCut.calls} selectedProfit={current.profit} />
-        </div>
+        </div>}
         <div className="call-control">
           <div className="call-control-label">
             <label htmlFor="call-range">Tentativas de ligação</label>
@@ -325,26 +333,35 @@ function Results() {
           <div className="campaign-controls">
           <label className="scenario-select">
             <span>Cenário</span>
-            <select value={scenarioKey} onChange={(event) => setScenarioKey(event.target.value)}>
+            <select value={scenarioKey} onChange={changeScenario}>
               {ROI_SCENARIOS.map((item) => <option value={item.key} key={item.key}>{item.name}</option>)}
             </select>
           </label>
-        <div className="selected-cut-note">
+          <label className="scenario-select attempt-cost">
+            <span>Custo por tentativa (R$)</span>
+            <input type="text" inputMode="decimal" value={costInput} onChange={(event) => setCostInput(event.target.value)}
+              aria-invalid={costPerAttempt === null} aria-describedby={costPerAttempt === null ? "attempt-cost-error" : undefined} />
+          </label>
+          {costPerAttempt === null && <p id="attempt-cost-error" className="attempt-cost-error" role="alert">Informe um custo a partir de R$ 0,00, com até duas casas decimais.</p>}
+        {current && <div className="selected-cut-note" aria-live="polite">
           <span>Melhor volume entre os cortes simulados</span>
           <strong>{bestCut.calls === 0 ? "Não iniciar a campanha" : bestCut.calls.toLocaleString("pt-BR") + " ligações"}</strong>
-          <span>{money(bestCut.profit)} de lucro estimado após os custos</span>
+          <span>{money(bestCut.profit, 2)} de lucro estimado após os custos</span>
           <button type="button" className="primary-button" onClick={() => setCalls(bestCut.calls)} disabled={calls === bestCut.calls}>
             Usar melhor corte
           </button>
-        </div>
+          <span>Maior volume com lucro: {lastProfitableCut ? lastProfitableCut.calls.toLocaleString("pt-BR") + " ligações" : "nenhum"}</span>
+          <span>Custo máximo por tentativa para ter lucro no volume escolhido: {costLimit === null ? "indisponível" : money(costLimit, 2)}</span>
+        </div>}
           </div>
         </div>
 
+        {current && <>
         <div className="roi-kpis">
           <ExecutiveMetric label="Receita incremental" value={money(current.revenue)} detail="Apólices incrementais × receita por apólice" />
           <ExecutiveMetric label="Apólices incrementais" value={decimal(current.incrementalPolicies, 1)} detail="Estimativa sobre o grupo selecionado" />
-          <ExecutiveMetric label="Custo da campanha" value={money(current.campaignCost)} detail="Tentativas + custo fixo do cenário" tone="metric-muted" />
-          <ExecutiveMetric label="Retorno sobre o custo (ROI)" value={current.roiPct === null ? "Sem campanha" : decimal(current.roiPct, 1) + "%"} detail="Lucro estimado dividido pelo custo da campanha" tone={current.profit >= 0 ? "metric-positive" : "metric-negative"} />
+          <ExecutiveMetric label="Custo da campanha" value={money(current.campaignCost, 2)} detail="Tentativas + custo fixo do cenário" tone="metric-muted" />
+          <ExecutiveMetric label="ROI simulado" value={current.roiPct === null ? "Sem campanha" : decimal(current.roiPct, 2) + "%"} detail="Lucro estimado dividido pelo custo da campanha" tone={current.profit >= 0 ? "metric-positive" : "metric-negative"} />
           <ExecutiveMetric label="Interessados alcançados" value={decimal(current.reachedInterested, 0)} detail={"Estimativa com alcance de " + decimal(scenario.reach * 100, 0) + "%"} tone="metric-muted" />
         </div>
 
@@ -375,9 +392,10 @@ function Results() {
         <div className="assumption-strip">
           <div><strong>Premissas do cenário {scenario.name.toLowerCase()}</strong><span>Alcance {decimal(scenario.reach * 100, 0)}% · emissão entre interessados contatados {decimal(scenario.emissionWithInterest * 100, 0)}% · emissão sem contato {decimal(scenario.emissionWithoutContactInterest * 100, 0)}%</span></div>
           <div><strong>Economia por apólice</strong><span>Receita {money(scenario.revenuePerPolicy)} · margem {money(scenario.marginPerPolicy)}</span></div>
-          <div><strong>Custo da campanha</strong><span>{money(scenario.costPerAttempt)} por tentativa · custo fixo {money(scenario.fixedCost)}</span></div>
+          <div><strong>Custo da campanha</strong><span>{money(scenario.costPerAttempt, 2)} por tentativa · custo fixo {money(scenario.fixedCost)}</span></div>
         </div>
-        <p className="simulation-disclaimer">Apólices e retorno são estimativas. Um piloto com clientes sorteados para receber ou não a ligação pode medir quantas vendas a campanha gerou.</p>
+        <p className="simulation-disclaimer">Finanças precisa validar os valores monetários. Um piloto com clientes sorteados para receber ou não a ligação pode medir quantas vendas a campanha gera.</p>
+        </>}
       </section>
 
       <section className="results-block split-panel">

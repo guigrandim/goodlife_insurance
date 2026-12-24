@@ -521,7 +521,8 @@ select:focus-visible {
 
 .customer-form input,
 .customer-form select,
-.scenario-select select {
+.scenario-select select,
+.scenario-select input {
   background-color: var(--paper);
   border: 1px solid #d8e2e2;
   border-radius: 7px;
@@ -863,6 +864,7 @@ select:focus-visible {
 
 .results-page {
   gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .results-page .page-intro {
@@ -1623,6 +1625,8 @@ body { color-scheme: dark; }
 }
 .campaign-controls .scenario-select,
 .campaign-controls select { width: 100%; }
+.campaign-controls .attempt-cost { margin-top: 12px; }
+.campaign-controls .attempt-cost-error { color: var(--red); margin: 6px 0 0; }
 .campaign-controls .call-control { margin-block: 16px; }
 .results-page .campaign-controls .selected-cut-note {
   display: grid;

@@ -72,6 +72,38 @@ export function createProfitByAttempt(scenario) {
   return cuts;
 }
 
+export function parseAttemptCost(input) {
+  const value = input.trim();
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(value)) return null;
+  const [reais, centavos = ""] = value.split(/[.,]/);
+  const cents = Number(reais + centavos.padEnd(2, "0"));
+  // Deixa margem para o custo fixo e para a conversão em reais no teto de tentativas.
+  return Number.isSafeInteger(cents * MODEL_RESULTS.callCapacity * 2) ? cents / 100 : null;
+}
+
+export function maxProfitableCost({ calls, margin }, fixedCost) {
+  if (!calls || margin <= fixedCost) return null;
+
+  const cents = Math.floor(((margin - fixedCost) / calls) * 100);
+  const cost = cents / 100;
+  // O preço de equilíbrio deixa lucro zero e fica fora do limite lucrativo.
+  return margin > calls * cost + fixedCost ? cost : (cents - 1) / 100;
+}
+
+export function summarizeCuts(cuts) {
+  let bestCut = cuts[0];
+  let breakEven = null;
+  let lastProfitableCut = null;
+
+  for (const cut of cuts.slice(1)) {
+    if (cut.profit > bestCut.profit) bestCut = cut;
+    if (!breakEven && cut.profit >= 0) breakEven = cut;
+    if (cut.profit > 0) lastProfitableCut = cut;
+  }
+
+  return { bestCut, breakEven, lastProfitableCut };
+}
+
 export function createProfitCurve(scenario) {
   const points = [];
   for (let calls = 0; calls <= MODEL_RESULTS.callCapacity; calls += 250) {

@@ -24,13 +24,15 @@ Com o teto de 20.000 e o alcance base de 50%, a campanha projeta **cerca de 4.07
 
 ## Retorno simulado para 20.000 tentativas
 
+Os valores em reais foram propostos na Etapa 01 como entradas ilustrativas dos três cenários. A base de pesquisa informa interesse declarado e não fornece receita ou margem do seguro veicular nem custos da campanha. O campo `annual_premium` ficou fora do cálculo financeiro. Os valores ainda dependem de validação de Finanças. [Tabela original de premissas](etapa-01-spec.md#valores-ilustrativos-para-a-primeira-simulação)
+
 | Cenário | Apólices incrementais | Custo da campanha | Lucro incremental | ROI |
 |---|---:|---:|---:|---:|
 | Conservador | 488 | R$ 112.000 | R$ 10.092 | 9,01% |
 | **Base** | **814** | **R$ 90.000** | **R$ 154.183** | **171,31%** |
 | Otimista | 1.221 | R$ 68.000 | R$ 359.321 | 528,41% |
 
-No cenário base, o sorteio no mesmo volume projeta **perda de R$ 16.462**. A estimativa para o ranking usa 50% de alcance, emissão de 25% entre interessados alcançados com ligação e 5% no contrafactual, margem de R$ 300 por apólice, custo de R$ 4 por tentativa e R$ 10.000 de custo fixo. As últimas 500 tentativas ainda acrescentaram cerca de R$ 3.562 de lucro simulado. Os cenários usam premissas comerciais hipotéticas.
+No cenário base, o sorteio no mesmo volume projeta **perda de R$ 16.462**. A estimativa para o ranking usa 50% de alcance, emissão de 25% entre interessados alcançados com ligação e 5% no contrafactual, margem de R$ 300 por apólice, custo de R$ 4 por tentativa e R$ 10.000 de custo fixo. As últimas 500 tentativas ainda acrescentaram cerca de R$ 3.562 de lucro simulado.
 
 ## O que medir antes da operação em escala
 

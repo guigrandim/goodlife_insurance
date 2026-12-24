@@ -12,7 +12,7 @@ A Viva Melhor S.A., seguradora fictícia deste estudo, tem capacidade para 20 mi
 ### 🎯 Destaques
 
 - **1.663 interessados no top 4.000 do teste**, frente a 509 em um sorteio com o mesmo volume. O ranking teve precisão de **41,58%** e lift de **3,39×** frente à prevalência do teste.
-- **R$ 154 mil de lucro incremental e 171,31% de ROI simulados** no cenário base, com 20.000 tentativas. O modelo estima interesse declarado e a projeção de vendas usa premissas comerciais.
+- **R$ 154 mil de lucro incremental e 171,31% de ROI simulados** no cenário base, com 20.000 tentativas e valores monetários ilustrativos propostos para o estudo.
 - Comparei **cinco classificadores e um modelo de Learning to Rank**. O XGBoost Classificador com Boruta encontrou mais interessados no corte comercial que o LambdaMART avaliado.
 
 ---
@@ -120,11 +120,13 @@ O teste tinha 9.342 interessados. O ranking selecionou 1.154 a mais que o sortei
 
 ### Simulação de retorno da campanha
 
+**Origem dos valores monetários.** Os valores em reais foram propostos na Etapa 01 para simular três cenários de campanha. O CSV registra interesse declarado e não fornece receita ou margem do seguro veicular nem custos de ligação ou de campanha. O campo `annual_premium` ficou fora do cálculo financeiro. A documentação registra esses valores como hipóteses, sem validação de Finanças ou fonte de mercado registrada. [Tabela original de premissas](./docs/etapa-01-spec.md#valores-ilustrativos-para-a-primeira-simulação)
+
 Somei as probabilidades por faixa para estimar quantos interessados seriam selecionados. No cenário base, assumi **50% de alcance**, emissão de **25% com ligação contra 5% sem ligação** entre interessados alcançáveis e nenhum efeito sobre os demais clientes.
 
 A soma dos scores, projetada para a carteira de referência, corresponde a **8.139 interessados esperados** no corte de 20.000. O alcance reduz esse total a cerca de **4.070 interessados contatados**. A diferença de emissão de 20 pontos percentuais produz **cerca de 814 apólices incrementais simuladas**. Com R$ 600 de receita e R$ 300 de margem por apólice, a projeção é de **R$ 488.367 de faturamento incremental** e **R$ 244.183 de margem incremental**.
 
-O custo base soma **R$ 90.000** (R$ 4 por tentativa e R$ 10.000 de custo fixo). O lucro é a margem incremental menos esse custo. O ROI é o lucro incremental dividido pelo custo da campanha.
+O custo base soma **R$ 90.000** (R$ 4 por tentativa e R$ 10.000 de custo fixo). O lucro é a margem incremental menos esse custo. O ROI é o lucro incremental dividido pelo custo da campanha. Os **171,31%** valem para as premissas do cenário base e dependem da confirmação dos valores financeiros e do aumento de emissão provocado pelas ligações.
 
 | Cenário no corte de 20.000 | Apólices incrementais | Custo | Lucro incremental | ROI |
 |---|---:|---:|---:|---:|

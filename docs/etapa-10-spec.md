@@ -24,6 +24,16 @@ Apresentar a avaliação e disponibilizar o XGBoost com Boruta para priorizar cl
 
 O frontend apresenta pontuação individual e em lote, resultados do teste reservado, comparação do ranking com seleção aleatória, cobertura estimada para a meta de 80% e cenários de retorno. O usuário pode ajustar o número de tentativas até 20.000, sem rediscagens. Conversão, apólices, custos, lucro e ROI derivados de hipóteses aparecem como simulações, junto das premissas.
 
+### 10.02 — Simulação pelo custo por tentativa
+
+**Objetivo.** Explorar como o custo de cada tentativa afeta o ROI simulado e identificar até qual volume de ligações a campanha ainda gera lucro.
+
+**Insumos e premissas.** Usar o ranking e as premissas ilustrativas do cenário selecionado para alcance, emissão, receita, margem e custo fixo. O único parâmetro financeiro editável é o custo por tentativa, em reais, preenchido inicialmente com o valor do cenário. O controle de volume continua disponível até 20.000 tentativas, com uma tentativa por cliente.
+
+**Saídas.** Atualizar custo total, lucro, ROI, curva, comparação com sorteio, tabela e exportações com o custo informado. Exibir o volume que maximiza o lucro e o maior volume com lucro acumulado estritamente positivo. Para o volume selecionado, exibir também o maior custo em centavos por tentativa que mantém lucro positivo, a partir do ponto de equilíbrio `(margem incremental esperada − custo fixo) / tentativas`.
+
+**Critérios de aceite.** O cenário base com R$ 4 por tentativa e 20.000 tentativas reproduz o ROI de 171,31%. Com as mesmas premissas e volume, R$ 11,70 por tentativa preserva lucro positivo e R$ 11,71 resulta em prejuízo. A indicação de custo máximo fica indisponível quando o volume é zero ou quando nem uma tentativa sem custo variável torna lucrativo o volume selecionado. Se nenhum corte positivo gerar lucro, o melhor corte é zero. Aceitar custo zero e valores em centavos. Tratar campo vazio, valores negativos e entradas inválidas sem exibir resultados para um custo diferente do informado. Identificar os resultados como simulados.
+
 ## Contrato do ranking
 
 A tabela ordena clientes válidos por score decrescente e usa as colunas: Nº da linha, Client ID, Propensity Score, Target, % Cumulative Propensity Score e % Base, nessa ordem.

@@ -10,6 +10,17 @@
 - [x] Formulário individual, CSV, API POST /api/predict e tabela de ranking implementados; limite 2.000 clientes e 2 MiB.
 - [x] Etapa validada pelo usuário.
 
+### Complemento da 10.02 — Custo por tentativa no simulador React
+
+**Estado.** Complemento aprovado pelo usuário, implementado no React e validado localmente. Integração à branch `main` autorizada pelo usuário.
+
+- [x] Registrar o aceite do complemento da 10.02.
+- [x] Verificar o cenário base de referência e os valores de R$ 11,70 e R$ 11,71 por tentativa em 20.000 ligações. Conferidos também custo zero, entrada inválida, volume zero e ausência de lucro em todos os cortes.
+- [x] Adicionar o campo **Custo por tentativa (R$)** e aplicar o custo validado ao painel e aos CSVs. A troca de cenário restaura o custo de referência do cenário escolhido.
+- [x] Calcular e apresentar o maior volume lucrativo e o maior custo por tentativa que mantém lucro no volume selecionado, usando os cortes e a margem incremental do simulador.
+- [x] Compilar o React e verificar resultados e exportações no Chrome em 1.366 px e 390 px. Com 20.000 tentativas no cenário base, R$ 11,70 deixa R$ 183,37 de lucro e R$ 11,71 gera R$ 16,63 de prejuízo.
+- [x] Atualizar o Babel para resolver a incompatibilidade do comando padrão. Os 15 testes passaram com `npm test -- --watchAll=false --runInBand`, incluindo entradas grandes demais para preservar a precisão monetária.
+
 ## 10.03 — Verificação e implantação
 
 ### Execução local e painel
